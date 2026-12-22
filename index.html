@@ -368,7 +368,11 @@
       <span class="audio-status" id="audioStatus">glue-song.mp3</span>
     </div>
 
-    <audio id="bgMusic" src="glue-song.mp3" preload="metadata" loop></audio>
+    <audio id="bgMusic" preload="metadata" loop>
+  <source src="glue-song.mp3" type="audio/mpeg" />
+  <source src="https://satriaa-ctrl.github.io/flower/glue-song.mp3" type="audio/mpeg" />
+</audio>
+
 
     <div class="dots" id="dots">
       <button class="dot active" data-index="0" aria-label="Slide 1"></button>
@@ -1092,9 +1096,21 @@
         });
       });
 
-      audio.addEventListener("error", () => {
-        statusEl.textContent = "glue-song.mp3 tidak ditemukan";
-      });
+        const REMOTE_AUDIO_URL = "https://satriaa-ctrl.github.io/flower/glue-song.mp3";
+  let triedRemoteFallback = false;
+
+  audio.addEventListener("error", () => {
+    const currentSrc = audio.currentSrc || audio.getAttribute("src") || "";
+    if (!triedRemoteFallback && !currentSrc.startsWith("http")) {
+      triedRemoteFallback = true;
+      audio.src = REMOTE_AUDIO_URL;
+      audio.load();
+      statusEl.textContent = "Memuat dari GitHub Pages...";
+      return;
+    }
+    statusEl.textContent = "glue-song.mp3 tidak ditemukan";
+  });
+
     })();
   </script>
 </body>
