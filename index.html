@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Buket Pink Lily — satria</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #121819;
+      color: #F7E3EC;
+      overflow: hidden;
+      font-family: Consolas, "JetBrains Mono", "Courier New", monospace;
+    }
+
+    .slider-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slides-track {
+      display: flex;
+      width: 300vw;
+      height: 100vh;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .slides-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide {
+      flex: 0 0 100vw;
+      width: 100vw;
+      height: 100vh;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #121819;
+    }
+
+    /* Slide 1: Canvas Buket */
+    canvas#screen {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 9 / 16;
+      background: #121819;
+      touch-action: pan-x;
+    }
+
+    .top-hint {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      color: rgba(247, 227, 236, 0.72);
+      font-size: 11px;
+      pointer-events: none;
+      letter-spacing: 0.04em;
+      z-index: 2;
+    }
+
+    /* Slide 2: Puisi & Makna */
+    .poem-card {
+      width: min(90vw, 480px);
+      max-height: 76vh;
+      overflow-y: auto;
+      padding: 32px 26px;
+      border: 1px solid rgba(247, 227, 236, 0.14);
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(232, 155, 181, 0.08), rgba(18, 24, 25, 0.92) 60%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      line-height: 1.75;
+    }
+
+    .poem-card .eyebrow {
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #E89BB5;
+      margin-bottom: 10px;
+    }
+
+    .poem-card h2 {
+      font-size: 17px;
+      color: #F7E3EC;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .poem-card p {
+      font-size: 13px;
+      color: rgba(232, 198, 214, 0.9);
+      margin-bottom: 14px;
+    }
+
+    .poem-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Slide 3: Palet & Info */
+    .palette-card {
+      width: min(90vw, 460px);
+      padding: 30px 26px;
+      border: 1px solid rgba(247, 227, 236, 0.14);
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(62, 90, 62, 0.16), rgba(18, 24, 25, 0.94) 65%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .palette-card h2 {
+      font-size: 15px;
+      color: #F7E3EC;
+      margin-bottom: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .swatch {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(247, 227, 236, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .swatch-color {
+      height: 54px;
+      width: 100%;
+    }
+
+    .swatch-info {
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .swatch-info strong {
+      display: block;
+      color: #F7E3EC;
+      margin-bottom: 2px;
+    }
+
+    .swatch-info span {
+      color: rgba(232, 198, 214, 0.72);
+    }
+
+    .live-metrics {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(247, 227, 236, 0.12);
+      font-size: 11.5px;
+      color: rgba(182, 154, 166, 0.9);
+    }
+
+    /* Tombol Panah Kiri / Kanan */
+    .nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(247, 227, 236, 0.22);
+      background: rgba(18, 24, 25, 0.68);
+      color: #F7E3EC;
+      font-size: 22px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(232, 155, 181, 0.24);
+      border-color: #E89BB5;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    #prevBtn {
+      left: 12px;
+    }
+
+    #nextBtn {
+      right: 12px;
+    }
+
+    /* Kontrol Musik */
+    .audio-bar {
+      position: fixed;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 227, 236, 0.18);
+      background: rgba(18, 24, 25, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 12;
+      font-size: 11px;
+    }
+
+    .audio-btn,
+    .audio-pick {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 155, 181, 0.45);
+      background: rgba(232, 155, 181, 0.18);
+      color: #F7E3EC;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-btn:hover,
+    .audio-pick:hover {
+      background: rgba(232, 155, 181, 0.34);
+    }
+
+    .audio-status {
+      color: rgba(232, 198, 214, 0.78);
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Indikator Titik Bawah */
+    .dots {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 9px;
+      z-index: 10;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      border: none;
+      background: rgba(247, 227, 236, 0.28);
+      cursor: pointer;
+      transition: width 0.25s, background 0.25s;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: #E89BB5;
+    }
+
+    .watermark {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      font-size: 10px;
+      color: rgba(247, 227, 236, 0.45);
+      pointer-events: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div class="slider-wrap">
+    <div class="slides-track" id="track">
+      <!-- Slide 1: Animasi Buket Pink Lily -->
+      <section class="slide">
+        <div class="top-hint">Tap bunga: Pause/Resume · Geser ⇄</div>
+        <canvas id="screen" width="540" height="960"></canvas>
+      </section>
+
+      <!-- Slide 2: Puisi & Makna -->
+      <section class="slide">
+        <article class="poem-card">
+          <div class="eyebrow">02 · Makna &amp; Puisi</div>
+          <h2>Pink Lily — Sang Keanggunan yang Mekar dalam Kelembutan.</h2>
+          <p>
+            Di antara kelopak-kelopaknya yang merah muda, tersimpan keindahan yang tak perlu berteriak untuk dikagumi. Pink Lily hadir seperti puisi yang ditulis oleh alam, lembut dalam rupa, anggun dalam pesona, dan memancarkan ketenangan yang sulit dijelaskan oleh kata-kata.
+          </p>
+          <p>
+            Setiap helai kelopaknya seolah menyimpan bisikan kasih, tentang cinta yang tulus, kelembutan yang abadi, dan keindahan yang tumbuh tanpa meminta perhatian. Ia bukan sekadar bunga, melainkan simbol bahwa sesuatu yang paling indah terkadang hadir dengan cara yang paling sederhana.
+          </p>
+          <p>
+            Sebab, Pink Lily mengajarkan bahwa keanggunan tidak selalu tentang menjadi yang paling mencolok, tetapi tentang tetap memesona tanpa kehilangan kelembutan.
+          </p>
+        </article>
+      </section>
+
+      <!-- Slide 3: Palet Warna & Status Animasi -->
+      <section class="slide">
+        <div class="palette-card">
+          <h2>03 · Palet Pink Lily Studio</h2>
+          <div class="swatch-grid">
+            <div class="swatch">
+              <div class="swatch-color" style="background:#E89BB5;"></div>
+              <div class="swatch-info"><strong>Pink Lily Primary</strong><span>#E89BB5</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#F7E3EC;"></div>
+              <div class="swatch-info"><strong>Blush Rim</strong><span>#F7E3EC</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#3E5A3E;"></div>
+              <div class="swatch-info"><strong>Botanical Green</strong><span>#3E5A3E</span></div>
+            </div>
+            <div class="swatch">
+              <div class="swatch-color" style="background:#121819;"></div>
+              <div class="swatch-info"><strong>Deep Charcoal</strong><span>#121819</span></div>
+            </div>
+          </div>
+          <div class="live-metrics">
+            <span id="metricText">bloom 0% · glow 0%</span>
+            <span>9 kuntum · 6 tepal</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <button class="nav-btn" id="prevBtn" aria-label="Slide sebelumnya">‹</button>
+    <button class="nav-btn" id="nextBtn" aria-label="Slide berikutnya">›</button>
+
+    <!-- Kontrol Musik Glue Song -->
+    <div class="audio-bar" id="audioBar">
+      <button class="audio-btn" id="playAudioBtn" type="button">▶ Glue Song</button>
+      <label class="audio-pick" for="audioFileInput">Pilih MP3</label>
+      <input type="file" id="audioFileInput" accept="audio/*" hidden />
+      <span class="audio-status" id="audioStatus">glue-song.mp3</span>
+    </div>
+
+    <audio id="bgMusic" src="glue-song.mp3" preload="metadata" loop></audio>
+
+    <div class="dots" id="dots">
+      <button class="dot active" data-index="0" aria-label="Slide 1"></button>
+      <button class="dot" data-index="1" aria-label="Slide 2"></button>
+      <button class="dot" data-index="2" aria-label="Slide 3"></button>
+    </div>
+
+    <div class="watermark">satria</div>
+  </div>
+
+  <script>
+    // --- Kontrol Slider Kiri / Kanan ---
+    (() => {
+      const track = document.getElementById("track");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const dots = Array.from(document.querySelectorAll(".dot"));
+      const total = dots.length;
+
+      function getCurrentIndex() {
+        return Math.round(track.scrollLeft / window.innerWidth);
+      }
+
+      function goToSlide(idx) {
+        const clamped = Math.max(0, Math.min(total - 1, idx));
+        track.scrollTo({ left: clamped * window.innerWidth, behavior: "smooth" });
+      }
+
+      function updateUI() {
+        const idx = getCurrentIndex();
+        dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === total - 1;
+      }
+
+      prevBtn.addEventListener("click", () => goToSlide(getCurrentIndex() - 1));
+      nextBtn.addEventListener("click", () => goToSlide(getCurrentIndex() + 1));
+      dots.forEach(d => d.addEventListener("click", () => goToSlide(Number(d.dataset.index))));
+
+      track.addEventListener("scroll", () => {
+        window.requestAnimationFrame(updateUI);
+      }, { passive: true });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") goToSlide(getCurrentIndex() - 1);
+        if (e.key === "ArrowRight") goToSlide(getCurrentIndex() + 1);
+      });
+
+      window.addEventListener("resize", () => updateUI());
+      updateUI();
+    })();
+
+    // --- Animasi Canvas Buket Pink Lily ---
+    (() => {
+      const VIEW_W = 540, VIEW_H = 960;
+      const INTRO_SECONDS = 3.6;
+      const LOOP_SECONDS = 11.0;
+
+      const BG_HEX = "#121819";
+      const PRIMARY_RGB = [232, 155, 181];
+      const ACCENT_RGB = [247, 227, 236];
+      const BOTANICAL_RGB = [62, 90, 62];
+
+      const OPAL_COLORS = [
+        [232, 155, 181],
+        [247, 227, 236],
+        [214, 112, 154],
+        [255, 238, 245],
+        [184, 124, 150],
+      ];
+      const OPAL_SHARE = 0.34, OPAL_TURNS = 1;
+      const OPAL_SHEEN = 0.28, OPAL_SHEEN_SHARPNESS = 5;
+
+      const RIM_COLOR = ACCENT_RGB;
+      const SWEEP_TIMES = [[0.03, 0.08], [0.54, 0.59]];
+      const SWEEP_WIDTH = 14.0;
+      const SWEEP_LIGHT = 0.32, SWEEP_GAIN = 0.65;
+      const SWEEP_COLOR = [247, 227, 236];
+      const SPARKLES = 90, AIR_SPARKLES = 48;
+      const SPARKLE_REACH = [8.0, 24.0];
+      const SPARKLE_RATE = [3, 7];
+      const SPARKLE_SHARPNESS = 5.5;
+      const SPARKLE_COLORS = [
+        [247, 227, 236],
+        [232, 155, 181],
+        [255, 246, 250],
+      ];
+
+      const KNOT = [270, 575];
+      const SWAY = 5.0;
+
+      const LILY_CONFIGS = [
+        { base: [134, 345], start: 0.75, scale: 0.86, baseAngle: -2.28, isBud: true },
+        { base: [406, 342], start: 0.85, scale: 0.86, baseAngle: -0.86, isBud: true },
+        { base: [192, 242], start: 0.95, scale: 0.84, baseAngle: -2.02, isBud: true },
+        { base: [348, 238], start: 1.05, scale: 0.84, baseAngle: -1.12, isBud: true },
+
+        { base: [168, 392], start: 1.15, scale: 0.96, baseAngle: -2.12, isBud: false },
+        { base: [372, 388], start: 1.25, scale: 0.96, baseAngle: -1.02, isBud: false },
+        { base: [222, 318], start: 1.38, scale: 1.05, baseAngle: -1.82, isBud: false },
+        { base: [322, 316], start: 1.48, scale: 1.05, baseAngle: -1.32, isBud: false },
+        { base: [270, 252], start: 1.60, scale: 1.24, baseAngle: -1.57, isBud: false },
+      ];
+
+      const LEAVES = [
+        { base: [242, 485], angle: -2.58, len: 205, wid: 30, start: 0.35 },
+        { base: [298, 485], angle: -0.56, len: 205, wid: 30, start: 0.40 },
+        { base: [215, 452], angle: -2.76, len: 185, wid: 27, start: 0.45 },
+        { base: [325, 452], angle: -0.38, len: 185, wid: 27, start: 0.50 },
+        { base: [195, 405], angle: -2.35, len: 165, wid: 25, start: 0.55 },
+        { base: [345, 405], angle: -0.79, len: 165, wid: 25, start: 0.60 },
+        { base: [232, 365], angle: -2.12, len: 150, wid: 22, start: 0.65 },
+        { base: [308, 365], angle: -1.02, len: 150, wid: 22, start: 0.70 },
+        { base: [270, 425], angle: -1.57, len: 155, wid: 26, start: 0.75 },
+      ];
+
+      const FILLER_FLOWERS = [
+        [152, 290], [184, 205], [228, 172], [270, 158], [312, 172], [358, 205], [392, 286],
+        [124, 385], [164, 442], [214, 456], [270, 464], [326, 456], [378, 442], [418, 382],
+        [212, 272], [270, 206], [328, 272], [198, 355], [270, 355], [342, 355],
+        [146, 336], [396, 334], [242, 232], [298, 232], [245, 412], [295, 412],
+      ];
+
+      const LILY_DESC_PARAGRAPHS = [
+        "Pink Lily — Sang Keanggunan yang Mekar dalam Kelembutan.",
+        "Di antara kelopak-kelopaknya yang merah muda, tersimpan keindahan yang tak perlu berteriak untuk dikagumi."
+      ];
+
+      const TAU = Math.PI * 2;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const smoothstep = (low, high, v) => {
+        const t = clamp((v - low) / (high - low), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const progress = (times, s) => clamp((s - times[0]) / (times[1] - times[0]), 0, 1);
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function spline2D(pts, t) {
+        const n = pts.length;
+        const p0 = [2 * pts[0][0] - pts[1][0], 2 * pts[0][1] - pts[1][1]];
+        const pLast = [2 * pts[n - 1][0] - pts[n - 2][0], 2 * pts[n - 1][1] - pts[n - 2][1]];
+        const get = (i) => i < 0 ? p0 : i >= n ? pLast : pts[i];
+        const pos = clamp(t, 0, 1) * (n - 1);
+        const idx = Math.min(Math.floor(pos), n - 2);
+        const f = pos - idx, f2 = f * f, f3 = f2 * f;
+        const a = get(idx - 1), b = get(idx), c = get(idx + 1), d = get(idx + 2);
+        return [
+          0.5 * (2 * b[0] + (c[0] - a[0]) * f + (2 * a[0] - 5 * b[0] + 4 * c[0] - d[0]) * f2 + (3 * b[0] - a[0] - 3 * c[0] + d[0]) * f3),
+          0.5 * (2 * b[1] + (c[1] - a[1]) * f + (2 * a[1] - 5 * b[1] + 4 * c[1] - d[1]) * f2 + (3 * b[1] - a[1] - 3 * c[1] + d[1]) * f3),
+        ];
+      }
+
+      function sampleCurve(pts, steps = 20) {
+        const out = [];
+        for (let i = 0; i <= steps; i++) out.push(spline2D(pts, i / steps));
+        return out;
+      }
+
+      function buildLilyTepals(cfg, fIdx) {
+        const tepals = [];
+        const count = 6;
+        const U = 10, V = 6;
+        for (let k = 0; k < count; k++) {
+          const isOuter = k % 2 === 1;
+          const spread = (k - 2.5) * 0.96 + (isOuter ? 0.14 : -0.06);
+          const length = cfg.scale * (isOuter ? 92 : 84);
+          const maxWidth = cfg.scale * (isOuter ? 33 : 30);
+          const recurve = cfg.isBud ? 0.10 : (isOuter ? 0.54 : 0.42);
+          const ruffleAmt = cfg.isBud ? 0.0 : (isOuter ? 0.15 : 0.11);
+          const seed = fIdx * 17 + k * 7;
+
+          const grid = [];
+          for (let iu = 0; iu <= U; iu++) {
+            const u = iu / U;
+            const widthEnv = Math.sin(Math.pow(u, 0.72) * Math.PI) * (0.48 + 0.66 * u);
+            const radial = length * Math.pow(u, 0.88) * (1 - 0.18 * recurve * Math.pow(u, 2.2));
+            const bendAngle = spread + recurve * Math.pow(u, 1.9) * (spread >= 0 ? 0.35 : -0.35);
+
+            const row = [];
+            for (let iv = 0; iv <= V; iv++) {
+              const v = -1 + 2 * (iv / V);
+              const edgeFactor = Math.abs(v);
+              const ruffle = Math.sin(u * 26.0 + k * 1.4) * ruffleAmt * Math.pow(edgeFactor, 1.7) * maxWidth;
+              const localY = v * maxWidth * widthEnv + ruffle;
+
+              const cosA = Math.cos(bendAngle), sinA = Math.sin(bendAngle);
+              const x = radial * cosA - localY * sinA;
+              const y = radial * sinA + localY * cosA;
+
+              const throat = smoothstep(0.24, 0.0, u) * (1 - edgeFactor * 0.75);
+              const midRib = Math.exp(-Math.pow(v * 2.1, 2)) * smoothstep(0.08, 0.45, u) * (1 - smoothstep(0.72, 1.0, u));
+              const rim = smoothstep(0.68, 1.0, u) * 0.5 + smoothstep(0.58, 1.0, edgeFactor) * 0.55;
+
+              let r = PRIMARY_RGB[0] * (1 - rim) + ACCENT_RGB[0] * rim;
+              let g = PRIMARY_RGB[1] * (1 - rim) + ACCENT_RGB[1] * rim;
+              let b = PRIMARY_RGB[2] * (1 - rim) + ACCENT_RGB[2] * rim;
+
+              r += 16 * midRib; g -= 18 * midRib; b -= 8 * midRib;
+
+              r = r * (1 - throat) + 168 * throat;
+              g = g * (1 - throat) + 190 * throat;
+              b = b * (1 - throat) + 124 * throat;
+
+              const n1 = Math.sin(u * 33.0 + seed * 2.7) * Math.cos(v * 18.0 - seed * 1.9);
+              const n2 = Math.sin(u * 53.0 - v * 29.0 + seed * 4.1);
+              const speckMask = smoothstep(0.18, 0.46, u) * (1 - smoothstep(0.74, 0.96, u)) * (1 - smoothstep(0.45, 0.92, edgeFactor));
+              if (!cfg.isBud && speckMask > 0.12 && n1 * n2 > 0.42) {
+                r -= 92 * speckMask; g -= 104 * speckMask; b -= 92 * speckMask;
+              }
+
+              row.push({
+                x, y, u, v,
+                c: [clamp(Math.round(r), 0, 255), clamp(Math.round(g), 0, 255), clamp(Math.round(b), 0, 255)]
+              });
+            }
+            grid.push(row);
+          }
+          tepals.push({
+            isOuter,
+            start: cfg.start + k * 0.08,
+            phase: seed * 0.65,
+            grid, U, V
+          });
+        }
+        return tepals;
+      }
+
+      function buildLilyStamens(cfg, fIdx) {
+        if (cfg.isBud) return [];
+        const list = [];
+        const rng = mulberry32(88000 + fIdx * 97);
+        for (let i = 0; i < 6; i++) {
+          const ang = cfg.baseAngle + (i - 2.5) * 0.58 + (rng() - 0.5) * 0.12;
+          const len = cfg.scale * (48 + rng() * 10);
+          const curveOut = cfg.scale * (12 + rng() * 7);
+          const p0 = [0, 0];
+          const p1 = [Math.cos(ang - 0.18) * len * 0.55, Math.sin(ang - 0.18) * len * 0.55];
+          const p2 = [
+            Math.cos(ang + 0.25) * len + Math.cos(ang + Math.PI / 2) * curveOut,
+            Math.sin(ang + 0.25) * len + Math.sin(ang + Math.PI / 2) * curveOut
+          ];
+          list.push({ pts: [p0, p1, p2], width: 1.9 * cfg.scale, isPistil: false });
+        }
+        const pAng = cfg.baseAngle + 0.04;
+        const pLen = cfg.scale * 58;
+        list.push({
+          pts: [
+            [0, 0],
+            [Math.cos(pAng) * pLen * 0.5, Math.sin(pAng) * pLen * 0.5],
+            [Math.cos(pAng + 0.08) * pLen, Math.sin(pAng + 0.08) * pLen]
+          ],
+          width: 2.6 * cfg.scale,
+          isPistil: true
+        });
+        return list;
+      }
+
+      function opalTint(turn) {
+        const luma = [0.30, 0.59, 0.11];
+        const norm = OPAL_COLORS.map(c => {
+          const lum = Math.max(1e-3, c[0] * luma[0] + c[1] * luma[1] + c[2] * luma[2]);
+          return [c[0] / lum, c[1] / lum, c[2] / lum];
+        });
+        const spot = ((1 - OPAL_TURNS * turn) % 1 + 1) % 1 * norm.length;
+        const i0 = Math.floor(spot) % norm.length;
+        const i1 = (i0 + 1) % norm.length;
+        const f = smoothstep(0, 1, spot % 1);
+        return [
+          norm[i0][0] + (norm[i1][0] - norm[i0][0]) * f,
+          norm[i0][1] + (norm[i1][1] - norm[i0][1]) * f,
+          norm[i0][2] + (norm[i1][2] - norm[i0][2]) * f,
+        ];
+      }
+
+      function wrapTextLines(ctx, text, maxWidth) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let current = "";
+        for (const w of words) {
+          const test = current ? `${current} ${w}` : w;
+          if (ctx.measureText(test).width <= maxWidth) current = test;
+          else {
+            if (current) lines.push(current);
+            current = w;
+          }
+        }
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      function drawWrappingPaperBack(ctx, swayX) {
+        ctx.save();
+        const gBack = ctx.createLinearGradient(80, 220, 460, 590);
+        gBack.addColorStop(0, "#2c3537");
+        gBack.addColorStop(0.5, "#3d4749");
+        gBack.addColorStop(1, "#22292b");
+        ctx.fillStyle = gBack;
+
+        ctx.beginPath();
+        ctx.moveTo(KNOT[0], KNOT[1] + 10);
+        ctx.lineTo(74 + swayX * 0.55, 338);
+        ctx.lineTo(176 + swayX * 0.4, 212);
+        ctx.lineTo(270 + swayX * 0.3, 182);
+        ctx.lineTo(364 + swayX * 0.4, 212);
+        ctx.lineTo(466 + swayX * 0.55, 338);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(247,227,236,0.14)";
+        ctx.beginPath();
+        ctx.moveTo(KNOT[0], KNOT[1] + 8);
+        ctx.lineTo(108 + swayX * 0.5, 348);
+        ctx.lineTo(270 + swayX * 0.3, 226);
+        ctx.lineTo(432 + swayX * 0.5, 348);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWrappingPaperFront(ctx, swayX) {
+        ctx.save();
+        const gLeft = ctx.createLinearGradient(96, 405, 270, 595);
+        gLeft.addColorStop(0, "#4c5557");
+        gLeft.addColorStop(1, "#282f31");
+        ctx.fillStyle = gLeft;
+        ctx.beginPath();
+        ctx.moveTo(96 + swayX * 0.45, 382);
+        ctx.lineTo(282, 535);
+        ctx.lineTo(270, KNOT[1] + 14);
+        ctx.lineTo(222, KNOT[1] + 8);
+        ctx.closePath();
+        ctx.fill();
+
+        const gRight = ctx.createLinearGradient(444, 405, 270, 595);
+        gRight.addColorStop(0, "#596365");
+        gRight.addColorStop(1, "#232a2c");
+        ctx.fillStyle = gRight;
+        ctx.beginPath();
+        ctx.moveTo(444 + swayX * 0.45, 382);
+        ctx.lineTo(252, 545);
+        ctx.lineTo(270, KNOT[1] + 14);
+        ctx.lineTo(318, KNOT[1] + 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#E89BB5";
+        ctx.fillStyle = "#E89BB5";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+
+        ctx.beginPath();
+        ctx.ellipse(KNOT[0] - 20, KNOT[1] - 12, 20, 10, -0.35, 0, TAU);
+        ctx.ellipse(KNOT[0] + 20, KNOT[1] - 12, 20, 10, 0.35, 0, TAU);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(KNOT[0] - 6, KNOT[1] - 10);
+        ctx.quadraticCurveTo(KNOT[0] - 28, KNOT[1] + 22, KNOT[0] - 36, KNOT[1] + 48);
+        ctx.moveTo(KNOT[0] + 6, KNOT[1] - 10);
+        ctx.quadraticCurveTo(KNOT[0] + 26, KNOT[1] + 24, KNOT[0] + 38, KNOT[1] + 52);
+        ctx.stroke();
+
+        ctx.fillStyle = "#F7E3EC";
+        ctx.beginPath();
+        ctx.roundRect(KNOT[0] - 20, KNOT[1] - 18, 40, 13, 5);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const canvas = document.getElementById("screen");
+      const ctx = canvas.getContext("2d");
+      const metricText = document.getElementById("metricText");
+
+      const lilyEntities = LILY_CONFIGS.map((cfg, fIdx) => ({
+        cfg,
+        tepals: buildLilyTepals(cfg, fIdx),
+        stamens: buildLilyStamens(cfg, fIdx),
+      }));
+
+      const rngSpark = mulberry32(31010);
+      const sparkleData = [];
+      for (let i = 0; i < SPARKLES + AIR_SPARKLES; i++) {
+        const owner = i % LILY_CONFIGS.length;
+        const ang = rngSpark() * TAU;
+        const dist = i < SPARKLES ? 22 + rngSpark() * 64 : 60 + rngSpark() * 105;
+        sparkleData.push({
+          owner,
+          ox: Math.cos(ang) * dist,
+          oy: Math.sin(ang) * dist,
+          phase: rngSpark(),
+          rate: SPARKLE_RATE[0] + Math.floor(rngSpark() * (SPARKLE_RATE[1] - SPARKLE_RATE[0])),
+          reach: SPARKLE_REACH[0] + (SPARKLE_REACH[1] - SPARKLE_REACH[0]) * Math.pow(rngSpark(), 1.8),
+          start: 1.6 + rngSpark() * 1.4,
+          color: SPARKLE_COLORS[Math.floor(rngSpark() * SPARKLE_COLORS.length)],
+        });
+      }
+
+      let paused = false;
+      let startedAt = performance.now();
+      let pausedAt = 0;
+
+      canvas.addEventListener("click", () => {
+        if (!paused) {
+          paused = true;
+          pausedAt = performance.now();
+        } else {
+          startedAt += performance.now() - pausedAt;
+          paused = false;
+        }
+      });
+
+      function drawFrame(now) {
+        if (!paused) render((now - startedAt) / 1000);
+        requestAnimationFrame(drawFrame);
+      }
+
+      function render(seconds) {
+        const turn = (((seconds - INTRO_SECONDS) / LOOP_SECONDS) % 1 + 1) % 1;
+        const phase = TAU * turn;
+        const tint = opalTint(turn);
+        const swayX = SWAY * Math.sin(phase);
+
+        ctx.save();
+        ctx.fillStyle = BG_HEX;
+        ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+        drawWrappingPaperBack(ctx, swayX);
+
+        LILY_CONFIGS.forEach((cfg) => {
+          const bx = cfg.base[0] + swayX * 0.62;
+          const by = cfg.base[1];
+          ctx.strokeStyle = `rgb(${BOTANICAL_RGB.join(",")})`;
+          ctx.lineWidth = 7.0;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(KNOT[0], KNOT[1]);
+          ctx.quadraticCurveTo((KNOT[0] + bx) * 0.5, (KNOT[1] + by) * 0.5 + 14, bx, by);
+          ctx.stroke();
+        });
+
+        LEAVES.forEach((lv) => {
+          const g = progress([lv.start, lv.start + 0.9], seconds);
+          if (g <= 0) return;
+          const bx = lv.base[0] + swayX * 0.35;
+          const by = lv.base[1];
+          const ang = lv.angle + Math.sin(phase + lv.base[0] * 0.02) * 0.04;
+          const L = lv.len * g;
+          const W = lv.wid * g;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(ang);
+          ctx.fillStyle = "rgba(62,90,62,0.92)";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(L * 0.48, -W, L, 0);
+          ctx.quadraticCurveTo(L * 0.48, W, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        const fillerG = smoothstep(0.8, 1.8, seconds);
+        if (fillerG > 0) {
+          FILLER_FLOWERS.forEach(([fx, fy], idx) => {
+            const sx = fx + swayX * 0.52;
+            const sy = fy + Math.sin(phase + idx) * 1.4;
+            const r = (4.6 + (idx % 3) * 1.1) * fillerG;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.fillStyle = "rgba(247,227,236,0.92)";
+            for (let p = 0; p < 5; p++) {
+              const a = p * (TAU / 5) + idx * 0.4;
+              ctx.beginPath();
+              ctx.arc(Math.cos(a) * r, Math.sin(a) * r, r * 0.68, 0, TAU);
+              ctx.fill();
+            }
+            ctx.fillStyle = "#e2c878";
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.52, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+
+        let totalGrown = 0, petalCount = 0;
+        const poses = [];
+
+        lilyEntities.forEach((ent, fIdx) => {
+          const { cfg, tepals, stamens } = ent;
+          const bx = cfg.base[0] + swayX * 0.62;
+          const by = cfg.base[1];
+          const nod = Math.sin(phase + fIdx * 1.2) * 0.03;
+          poses.push({ bx, by, nod });
+
+          const ordered = [...tepals].sort((a, b) => Number(b.isOuter) - Number(a.isOuter));
+          ordered.forEach((tp) => {
+            const g = progress([tp.start, tp.start + 1.35], seconds);
+            totalGrown += g;
+            petalCount++;
+            if (g <= 0) return;
+
+            const opened = 1 - Math.pow(1 - smoothstep(0.1, 1.0, g), 1.6);
+            const sc = (cfg.isBud ? 0.48 + 0.52 * opened : 0.38 + 0.62 * opened) + Math.sin(phase + tp.phase) * 0.014;
+
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(cfg.baseAngle + nod);
+            ctx.scale(sc, sc);
+
+            const opalMix = OPAL_SHARE * (cfg.isBud ? 0.2 : 1.0);
+            for (let iu = 0; iu < tp.U; iu++) {
+              const uMid = (iu + 0.5) / tp.U;
+              const sheen = 1 + OPAL_SHEEN * Math.pow(0.5 + 0.5 * Math.cos(TAU * (uMid - 2 * OPAL_TURNS * turn)), OPAL_SHEEN_SHARPNESS);
+              for (let iv = 0; iv < tp.V; iv++) {
+                const p00 = tp.grid[iu][iv];
+                const p10 = tp.grid[iu + 1][iv];
+                const p11 = tp.grid[iu + 1][iv + 1];
+                const p01 = tp.grid[iu][iv + 1];
+
+                let [r, gCol, b] = p00.c;
+                const lum = 0.30 * r + 0.59 * gCol + 0.11 * b;
+                r = (r * (1 - opalMix) + lum * tint[0] * opalMix) * sheen;
+                gCol = (gCol * (1 - opalMix) + lum * tint[1] * opalMix) * sheen;
+                b = (b * (1 - opalMix) + lum * tint[2] * opalMix) * sheen;
+
+                ctx.fillStyle = `rgba(${clamp(Math.round(r), 0, 255)},${clamp(Math.round(gCol), 0, 255)},${clamp(Math.round(b), 0, 255)},0.97)`;
+                ctx.beginPath();
+                ctx.moveTo(p00.x, p00.y);
+                ctx.lineTo(p10.x, p10.y);
+                ctx.lineTo(p11.x, p11.y);
+                ctx.lineTo(p01.x, p01.y);
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+
+            ctx.strokeStyle = `rgba(${RIM_COLOR[0]},${RIM_COLOR[1]},${RIM_COLOR[2]},0.42)`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            tp.grid[tp.U].forEach((pt, idx) => {
+              if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          if (!cfg.isBud && stamens.length) {
+            const stG = smoothstep(cfg.start + 0.55, cfg.start + 1.45, seconds);
+            if (stG > 0) {
+              ctx.save();
+              ctx.translate(bx, by);
+              ctx.rotate(nod);
+              ctx.scale(stG, stG);
+              stamens.forEach((st) => {
+                const c = sampleCurve(st.pts, 12);
+                ctx.strokeStyle = st.isPistil ? "rgba(154,176,102,0.95)" : "rgba(218,186,162,0.92)";
+                ctx.lineWidth = st.width;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                c.forEach((pt, idx) => {
+                  if (idx === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+                });
+                ctx.stroke();
+
+                const tip = c[c.length - 1];
+                ctx.fillStyle = st.isPistil ? "rgba(122,94,82,0.95)" : "rgba(96,38,34,0.98)";
+                ctx.beginPath();
+                ctx.ellipse(tip[0], tip[1], st.width * 2.2, st.width * 1.15, Math.atan2(tip[1], tip[0]), 0, TAU);
+                ctx.fill();
+              });
+              ctx.restore();
+            }
+          }
+        });
+
+        drawWrappingPaperFront(ctx, swayX);
+
+        if (seconds >= INTRO_SECONDS) {
+          for (const [begin, end] of SWEEP_TIMES) {
+            const age = (turn - begin) / (end - begin);
+            if (age >= 0 && age <= 1) {
+              const xCenter = 50 + 440 * age;
+              const grad = ctx.createLinearGradient(xCenter - SWEEP_WIDTH * 3, 0, xCenter + SWEEP_WIDTH * 3, 0);
+              grad.addColorStop(0, "rgba(247,227,236,0)");
+              grad.addColorStop(0.5, `rgba(${SWEEP_COLOR.join(",")},${(SWEEP_LIGHT * SWEEP_GAIN).toFixed(2)})`);
+              grad.addColorStop(1, "rgba(247,227,236,0)");
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 120, VIEW_W, 470);
+              ctx.restore();
+            }
+          }
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const sp of sparkleData) {
+          let pulse = Math.pow(0.5 + 0.5 * Math.cos(TAU * (sp.rate * turn + sp.phase)), SPARKLE_SHARPNESS);
+          pulse *= smoothstep(sp.start, sp.start + 0.3, seconds);
+          if (pulse <= 0.03) continue;
+          const pose = poses[sp.owner];
+          const sx = pose.bx + sp.ox;
+          const sy = pose.by + sp.oy;
+          const arm = sp.reach * (0.45 + 0.55 * pulse);
+          ctx.fillStyle = `rgba(${sp.color.join(",")},${clamp(pulse * 0.68, 0, 1).toFixed(2)})`;
+          ctx.fillRect(sx - arm * 0.55, sy - 0.8, arm * 1.1, 1.6);
+          ctx.fillRect(sx - 0.8, sy - arm * 0.55, 1.6, arm * 1.1);
+        }
+        ctx.restore();
+
+        ctx.restore();
+
+        const panelGrad = ctx.createLinearGradient(0, 575, 0, VIEW_H);
+        panelGrad.addColorStop(0, "rgba(18,24,25,0)");
+        panelGrad.addColorStop(0.22, "rgba(18,24,25,0.82)");
+        panelGrad.addColorStop(1, "rgba(18,24,25,0.98)");
+        ctx.fillStyle = panelGrad;
+        ctx.fillRect(0, 575, VIEW_W, VIEW_H - 575);
+
+        const bloomShare = petalCount ? totalGrown / petalCount : 0;
+        const metricsLabel = `bloom ${Math.round(bloomShare * 100)}% · glow ${Math.round(turn * 100)}%`;
+        if (metricText) metricText.textContent = metricsLabel;
+
+        const leftX = 24;
+        const maxTextW = VIEW_W - 48;
+        let curY = VIEW_H - 122;
+
+        ctx.save();
+        ctx.textAlign = "left";
+        LILY_DESC_PARAGRAPHS.forEach((p, idx) => {
+          ctx.font = idx === 0 ? "bold 12px Consolas, monospace" : "10.5px Consolas, monospace";
+          ctx.fillStyle = idx === 0 ? "rgba(247,227,236,0.96)" : "rgba(232,198,214,0.86)";
+          const wrapped = wrapTextLines(ctx, p, maxTextW);
+          wrapped.forEach((text) => {
+            ctx.fillText(text, leftX, curY);
+            curY += 15;
+          });
+          curY += 4;
+        });
+
+        ctx.font = "10px Consolas, monospace";
+        ctx.fillStyle = "rgba(182,154,166,0.82)";
+        ctx.fillText(metricsLabel, leftX, VIEW_H - 68);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(drawFrame);
+    })();
+
+    // --- Kontrol Musik Glue Song - beabadoobee ---
+    (() => {
+      const audio = document.getElementById("bgMusic");
+      const playBtn = document.getElementById("playAudioBtn");
+      const fileInput = document.getElementById("audioFileInput");
+      const statusEl = document.getElementById("audioStatus");
+
+      if (!audio || !playBtn || !fileInput || !statusEl) return;
+
+      let fadeTimer = null;
+      let objectUrl = null;
+
+      function fadeVolumeTo(target, durationMs = 600) {
+        clearInterval(fadeTimer);
+        const startVol = audio.volume;
+        const steps = 12;
+        const interval = durationMs / steps;
+        let current = 0;
+
+        fadeTimer = setInterval(() => {
+          current += 1;
+          audio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * (current / steps)));
+          if (current >= steps) {
+            clearInterval(fadeTimer);
+            if (target === 0) audio.pause();
+          }
+        }, interval);
+      }
+
+      async function toggleMusic() {
+        if (audio.paused) {
+          try {
+            audio.volume = 0;
+            await audio.play();
+            fadeVolumeTo(0.85, 700);
+            playBtn.textContent = "❚❚ Pause";
+            statusEl.textContent = "Glue Song — beabadoobee";
+          } catch {
+            statusEl.textContent = "Pilih file MP3 dulu";
+          }
+        } else {
+          fadeVolumeTo(0, 350);
+          playBtn.textContent = "▶ Glue Song";
+          statusEl.textContent = "Dijeda";
+        }
+      }
+
+      playBtn.addEventListener("click", toggleMusic);
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        audio.src = objectUrl;
+        statusEl.textContent = file.name;
+        audio.volume = 0;
+        audio.play().then(() => {
+          fadeVolumeTo(0.85, 700);
+          playBtn.textContent = "❚❚ Pause";
+        }).catch(() => {
+          playBtn.textContent = "▶ Glue Song";
+        });
+      });
+
+      audio.addEventListener("error", () => {
+        statusEl.textContent = "glue-song.mp3 tidak ditemukan";
+      });
+    })();
+  </script>
+</body>
+</html>
